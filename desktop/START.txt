@@ -1,0 +1,23 @@
+ZamLink 0.1.0 beta 1   /   ZamCan Nexus
+
+Extract the complete archive. On Windows, open ZamLink.exe. On Linux,
+launch ZamLink from the extracted directory. Leave the browser tab open.
+It connects only to this device. Use Settings > Quit to stop the app.
+
+Join a private Wi-Fi network or hotspot. Choose Receive on the device to
+control. Choose Find devices on the controller. Enter the receiver's local
+IPv4 address if needed. If the firewall asks, allow ZamLink only on your
+private network. Compare all three groups of the code in person. Reject
+any mismatch. Only approve a trusted person. They can operate your desktop
+and the apps you have open. End control with the red Stop session button.
+
+Choose Screen on the controller to request a live view. Close private
+windows first. Linux desktop input and screen sharing require X11 with
+XTEST. On Wayland use this build as a controller. Games receive mapped
+keystrokes. Start in a window before trying a full-screen game. Press
+Escape in the ZamLink tab to disconnect.
+
+This is a test build. No unattended access, public Internet connections,
+account or cloud service. Files and clipboard text are shared manually.
+The runtime is included. Its license and notices are in runtime/legal.
+For version, issues and platform notes see https://github.com/ZamCan/ZamLink
