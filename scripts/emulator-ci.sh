@@ -25,6 +25,7 @@ for retry in $(seq 1 120);do
 done
 adb shell wm dismiss-keyguard
 if ! scripts/android-test.sh; then
+    adb logcat -d | grep -iE "keystore|javax.net.ssl|conscrypt|KeyMint|AndroidKeyStore|ZAMLINK_ANDROID|CertPath|SSLHandshake" | cut -c1-230 | tail -30 || true
     adb logcat -d -t 1200 | grep -E "ActivityManager.*zamlink|AndroidRuntime|Exception|E chromium|ZamLink" | cut -c1-220 | tail -30 || true
     exit 1
 fi

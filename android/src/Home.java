@@ -44,11 +44,13 @@ public final class Home extends Activity implements Platform,SensorEventListener
     public String info(){return sensor==null?"Motion unavailable. Touch controls still work.":"";}
     public SSLContext serverContext()throws Exception{
         KeyStore ks=KeyStore.getInstance("AndroidKeyStore");ks.load(null);
-        String alias="ZamLinkLAN";
+        String alias="ZamLinkTLS";
         if(!ks.containsAlias(alias)){
             KeyPairGenerator g=KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC,"AndroidKeyStore");
             g.initialize(new KeyGenParameterSpec.Builder(alias,KeyProperties.PURPOSE_SIGN|KeyProperties.PURPOSE_VERIFY)
-                .setCertificateSubject(new X500Principal("CN=ZamLink")).setDigests(KeyProperties.DIGEST_SHA256,KeyProperties.DIGEST_SHA384,KeyProperties.DIGEST_SHA512)
+                .setCertificateSubject(new X500Principal("CN=ZamLink"))
+                // Conscrypt may pass an already digested TLS transcript to Android Keystore.
+                .setDigests(KeyProperties.DIGEST_NONE,KeyProperties.DIGEST_SHA256,KeyProperties.DIGEST_SHA384,KeyProperties.DIGEST_SHA512)
                 .setAlgorithmParameterSpec(new java.security.spec.ECGenParameterSpec("secp256r1")).build());
             g.generateKeyPair();
         }

@@ -53,6 +53,11 @@ public final class Smoke extends Instrumentation {
         },0);
         try{
             peer.command("join","127.0.0.1:42886");
+            for(int attempt=0;attempt<100;attempt++){
+                if(peer.idle()||receiver.idle())throw new AssertionError("Pair closed. Client "+peer.command("state","").split("\"message\":")[1].split(",")[0]+" host "+eval("s.message"));
+                if(eval("s.phase==='verify'").equals("true"))break;
+                Thread.sleep(200);
+            }
             until("s.phase==='verify'");
             Matcher code=Pattern.compile("\"code\":\"([A-F0-9 ]+)\"").matcher(peer.command("state",""));
             if(!code.find() || !eval("s.code").equals("\""+code.group(1)+"\""))throw new AssertionError("Pair mismatch");
