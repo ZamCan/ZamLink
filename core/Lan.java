@@ -35,8 +35,8 @@ final class Lan {
         return result;
     }
     static String label(String label){
-        return label.replaceAll("[^\\p{L}\\p{N} ._()\\-]","").trim().substring(0,
-            Math.min(40,label.replaceAll("[^\\p{L}\\p{N} ._()\\-]","").trim().length()));
+        String safe=label.replaceAll("[^\\p{L}\\p{N} ._()\\-]","").trim();
+        return safe.substring(0,Math.min(40,safe.length()));
     }
     static void announce(String name,int port, BooleanSupplier live){
         Link.work(()->{

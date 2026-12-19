@@ -151,7 +151,8 @@ public final class Link {
                 });
                 link.readLoop();
             }catch(Exception e){
-                fail(id,on(id,"hosting")?"Cannot receive. Check the network and port.":"Connection closed. Check both devices and try again.");
+                fail(id,on(id,"hosting")?"Cannot receive. Check the network and port.":
+                    on(id,"connecting")?"Check the local address and choose Receive on the other device first.":"Connection closed. Pair again to continue.");
             }
         });
     }
@@ -164,7 +165,6 @@ public final class Link {
         final BlockingQueue<Packet> queue=new ArrayBlockingQueue<>(128);
         volatile Packet video;
         volatile boolean done;
-        volatile long fileBytes;
         long total;
         Pipe(SSLSocket s)throws IOException{
             socket=s;
@@ -179,7 +179,6 @@ public final class Link {
                 if(item==null || done)continue;
                 out.writeByte(item.type);out.writeLong(item.epoch);out.writeLong(++seq);
                 out.writeInt(item.data.length);out.write(item.data);out.flush();
-                if(item.type==FILE)fileBytes=0;
             }
         }
         void readLoop()throws Exception{
@@ -213,6 +212,8 @@ public final class Link {
         release();clearScreen();done();controller=!controller;epoch++;os.changed();
     }
     private void receive(int t,long e,byte[] b)throws Exception{
+        // A file already in flight belongs to the same pair. Input and frames never cross a switch.
+        if(e<epoch && (t==FILE||t==ACK||t==NOTE) && e==epoch-1 && live())e=epoch;
         if(e<epoch)return;
         if(e!=epoch)throw new IOException();
         if(!live()){
@@ -303,7 +304,7 @@ public final class Link {
         int i=value.indexOf('\n');if(i<1||i>256)return;
         byte[] name=clean(value.substring(0,i)).getBytes(StandardCharsets.UTF_8);
         byte[] data=Base64.getDecoder().decode(value.substring(i+1));
-        if(data.length>FILE_LIMIT || name.length>120)return;
+        if(data.length>FILE_LIMIT || name.length>120){notice("Choose a smaller file or a shorter name.");return;}
         byte[] packet=new byte[1+name.length+data.length];packet[0]=(byte)name.length;
         System.arraycopy(name,0,packet,1,name.length);System.arraycopy(data,0,packet,1+name.length,data.length);
         fileWaiting=true;send(FILE,packet);notice("File queued.");

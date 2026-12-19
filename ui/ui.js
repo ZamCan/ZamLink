@@ -58,7 +58,7 @@ const profiles=['Racing','Classic','Flight','Action','Custom'];
 const live=()=>s&&s.phase==='live';
 const sending=()=>live()&&s.control&&!s.pending;
 const asMobile=()=>s.os==='android';
-let s=null,page='home',signature='',toastId,timer,busy=false,lastSerial=-1,frame=-1,bt='',padAir=false,profile='Racing',steering='Tilt',activeMotion=false;
+let s=null,page='home',signature='',toastId,timer,lastSerial=-1,frame=-1,bt='',padAir=false,profile='Racing',activeMotion=false;
 let chain=Promise.resolve(),failures=0;
 async function api(op,arg=''){
  if(native)return native.call(op,String(arg));
@@ -67,7 +67,11 @@ async function api(op,arg=''){
  return r.text();
 }
 function call(op,arg=''){
- chain=chain.then(()=>api(op,arg)).catch(()=>{toast('Connection interrupted.');return '';});return chain;
+ const snapshot=s;
+ chain=chain.then(()=>{
+  if(op==='input'&&(!sending()||snapshot.version!==s.version||snapshot.epoch!==s.epoch))return '';
+  return api(op,arg);
+ }).catch(()=>{toast('Connection interrupted.');return '';});return chain;
 }
 function toast(msg){clearTimeout(toastId);$('#toast').textContent=msg;toastId=setTimeout(()=>{$('#toast').textContent='';},3600);}
 function nav(key,text){return btn('nav:'+key,text||labels[key],page===key?'active':'',key);}
@@ -237,7 +241,7 @@ const wheel=`<svg viewBox="0 0 220 220" class="wheel" id="wheel" role="img" aria
 const allKeys='W A S D Q E R T F G H J K L Z X C V B N M Y U I O P LEFT RIGHT UP DOWN SPACE SHIFT CTRL ENTER 1 2 3 4'.split(' ');
 function maps(){
  const fallback=profile==='Classic'?['UP','LEFT','DOWN','RIGHT','Z','X','C','ENTER']:profile==='Flight'?['UP','LEFT','DOWN','RIGHT','W','S','Q','E']:['W','A','S','D','SPACE','SHIFT','Q','E'];
- return fallback.map((v,i)=>store.getItem(profile+i)||v);
+ return fallback.map((v,i)=>{const k=store.getItem(profile+i);return allKeys.includes(k)?k:v;});
 }
 function game(){
  const m=maps(),racing=profile==='Racing',analog=['Racing','Flight','Action'].includes(profile);
@@ -280,7 +284,7 @@ function content(){
  }
 }
 let held=new Map(),contacts=new Map(),pointers=new Map(),point=[0,0],dragging=false,t0=0,stopwatch=0;
-let center=null,angle=0,pitch=0,lastMotion=0,deltaX=0,deltaY=0,moveTimer=0,emotion=false;
+let center=null,angle=0,pitch=0,lastMotion=0,deltaX=0,deltaY=0,moveTimer=0,motionRunning=false;
 function send(value){
  if(sending())call('input',value);
  else if(!live()&&value!=='hold'&&value!=='reset'&&!value.startsWith('up ')&&!value.startsWith('move ')&&page!=='game')
@@ -339,7 +343,7 @@ function steer(deg,y=0){
  }
 }
 window.tilt=(x,y)=>{
- if(!emotion||document.hidden||!Number.isFinite(x+y))return;
+ if(!motionRunning||document.hidden||!Number.isFinite(x+y))return;
  lastMotion=Date.now();if(!center)center=[x,y];
  const gain=(Number(store.sensitivity)||100)/100;
  const f=1-Number(store.getItem('filter')||36)/100;
@@ -350,13 +354,13 @@ window.tilt=(x,y)=>{
 };
 setInterval(()=>{
  if(held.size&&sending())send('hold');
- if(emotion&&center&&Date.now()-lastMotion>500)neutral();
+ if(motionRunning&&center&&Date.now()-lastMotion>500)neutral();
 },220);
 function motion(enabled){
- emotion=!!(enabled && native && !document.hidden && !s.pending);
+ motionRunning=!!(enabled && native && !document.hidden && !s.pending);
  if(native){
-  if(native.call('motion',emotion?'1':'0')==='no' && emotion){
-   toast('No motion sensor. Use touch.');emotion=activeMotion=padAir=false;
+  if(native.call('motion',motionRunning?'1':'0')==='no' && motionRunning){
+   toast('No motion sensor. Use touch.');motionRunning=activeMotion=padAir=false;
   }
  }
  center=null;angle=pitch=0;
@@ -404,14 +408,19 @@ window.addEventListener('blur',neutral);
 window.addEventListener('resize',()=>{neutral();});
 function render(){
  if(!s)return;
- neutral();clearInterval(stopwatch);
+ const addressFocus=document.activeElement&&document.activeElement.id==='address';
+ const caret=addressFocus?document.activeElement.selectionStart:0;
+ neutral();clearInterval(stopwatch);stopwatch=0;
  document.documentElement.classList.toggle('light',store.theme==='light');
  document.body.classList.toggle('play',page==='game'&&!gate()&&(s.phase==='idle'||live())&&!s.pending);
  $('#app').innerHTML=shell();prompt();
  document.querySelector('.workspace').inert=!!s.pending;
  document.querySelector('.rail').inert=!!s.pending;
  document.querySelector('.mobile').inert=!!s.pending;
- if($('#address'))$('#address').value=addressDraft||store.address||'';
+ if($('#address')){
+  $('#address').value=addressDraft||store.address||'';
+  if(addressFocus){$('#address').focus();$('#address').setSelectionRange(caret,caret);}
+ }
  if($('#draft'))$('#draft').value=draft;
  if($('#type'))$('#type').value=typing;
  frame=-1;
@@ -505,10 +514,8 @@ async function poll(){
   const next=JSON.parse(await api('state'));
   failures=0;s=next;
   if(!prev||prev.version!==s.version||prev.epoch!==s.epoch||prev.phase!==s.phase){
-   if(!prev||prev.phase!==s.phase||prev.version!==s.version||prev.epoch!==s.epoch){
     page='home';activeMotion=padAir=false;typing=draft='';chosen=null;
     window.scrollTo(0,0);
-   }
   }
   const signatureNow=JSON.stringify([s.version,s.epoch,s.phase,s.confirmed,s.port,s.ip,s.pending,s.control,s.sharing,s.viewing,s.quality,page==='scan'?s.devices:0,page==='scan'?s.scanning:0]);
   if(signatureNow!==signature){signature=signatureNow;render();}
