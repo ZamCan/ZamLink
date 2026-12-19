@@ -82,7 +82,20 @@ public final class Home extends Activity implements Platform,SensorEventListener
                 }
                 return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));
             }
-            public boolean onRenderProcessGone(WebView v,RenderProcessGoneDetail d){link.shutdown();finish();return true;}
+            public boolean onRenderProcessGone(WebView v,RenderProcessGoneDetail d){
+                // Revoke input immediately. The failed renderer must never inherit a session on retry.
+                link.shutdown();
+                wantMotion=false;updateMotion();
+                if(v.getParent() instanceof ViewGroup)((ViewGroup)v.getParent()).removeView(v);
+                v.destroy();web=null;
+                if(!isFinishing())new AlertDialog.Builder(Home.this)
+                    .setTitle("ZamLink stopped the session")
+                    .setMessage("Android WebView closed. Try opening ZamLink again. If this repeats, update Android System WebView and restart the phone.")
+                    .setCancelable(false)
+                    .setPositiveButton("Reopen",(dialog,which)->recreate())
+                    .setNegativeButton("Close",(dialog,which)->finish()).show();
+                return true;
+            }
         });
         web.setWebChromeClient(new WebChromeClient(){
             public boolean onShowFileChooser(WebView view,ValueCallback<Uri[]> cb,FileChooserParams params){
@@ -102,7 +115,7 @@ public final class Home extends Activity implements Platform,SensorEventListener
             if(op==null||value==null||value.length()>11500000||current!=link)return "";
             if(op.equals("keyboardSettings")){handler.post(()->startActivity(new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)));return "";}
             if(op.equals("keyboardPick")){handler.post(()->getSystemService(InputMethodManager.class).showInputMethodPicker());return "";}
-            if(op.equals("haptic")){handler.post(()->web.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP));return "";}
+            if(op.equals("haptic")){handler.post(()->{if(web!=null)web.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);});return "";}
             if(op.equals("quit")){handler.post(()->finish());return "";}
             return link.command(op,value);
         }
@@ -192,7 +205,7 @@ public final class Home extends Activity implements Platform,SensorEventListener
     }
     public void onAccuracyChanged(Sensor s,int accuracy){}
     public void onSensorChanged(SensorEvent e){
-        if(e.timestamp-last<16000000 || !listening)return;last=e.timestamp;
+        if(web==null || e.timestamp-last<16000000 || !listening)return;last=e.timestamp;
         float x=e.values[0],y=e.values[1],z=e.values[2];
         if(e.sensor.getType()==Sensor.TYPE_GAME_ROTATION_VECTOR){
             float[] m=new float[9];SensorManager.getRotationMatrixFromVector(m,e.values);x=m[6];y=m[7];z=m[8];
@@ -210,10 +223,10 @@ public final class Home extends Activity implements Platform,SensorEventListener
     protected void onResume(){super.onResume();foreground=true;updateMotion();}
     protected void onPause(){foreground=false;updateMotion();link.pauseInput();super.onPause();}
     protected void onStop(){super.onStop();if(link.bluetooth())link.stop("Keep Bluetooth controls in the foreground.");}
-    public void onBackPressed(){web.evaluateJavascript("window.backHome&&window.backHome()",null);}
+    public void onBackPressed(){if(web==null){finish();return;}web.evaluateJavascript("window.backHome&&window.backHome()",null);}
     protected void onDestroy(){
         unregisterReceiver(lock);sensors.unregisterListener(this);link.shutdown();hid.close();
         if(current==link){current=null;stopService(new Intent(this,SessionService.class));}
-        web.removeJavascriptInterface("ZamNative");web.destroy();super.onDestroy();
+        if(web!=null){web.removeJavascriptInterface("ZamNative");web.destroy();}super.onDestroy();
     }
 }

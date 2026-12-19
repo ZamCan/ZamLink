@@ -262,6 +262,7 @@ function game(){
  <small>${s.control?'Focus the game on '+esc(s.peer)+'. ':'Practice locally. '}${racing?'Drag the wheel or hold the arrows. ':''}${native&&analog?'Hold the phone upright and tap Tilt to set neutral. ':''}Mapped keyboard input.</small>
  <details class="card"><summary>Calibration &amp; key mapping</summary><div class="stack gap">
  ${slider('sensitivity','Tilt gain',30,240,100)}${slider('dead','Dead zone',2,25,8)}${slider('filter','Smoothing',0,85,36)}
+ ${racing&&native?`<label class="spread">Tilt forward for gas and back to brake<input type="checkbox" data-toggle="throttle" ${store.throttle==='yes'?'checked':''}></label>`:''}
  <label class="spread">Invert tilt<input type="checkbox" data-toggle="invert" ${store.invert==='yes'?'checked':''}></label>
  <div class="split">${m.map((v,i)=>`<label>${(racing?['Accelerate','Left','Brake','Right','Handbrake']:['Up','Left','Down','Right','Top','West','Middle','East'])[i]||''}<select data-map="${i}">${allKeys.map(k=>`<option ${k===v?'selected':''}>${k}</option>`).join('')}</select></label>`).slice(0,racing?5:8).join('')}</div>
  ${btn('resetMap','Restore profile','ghost')}</div></details>`;
@@ -335,7 +336,8 @@ function steer(deg,y=0){
  if(profile==='Action')move(Math.abs(deg)>dz?deg/3:0,Math.abs(y)>dz?-y/3:0);
  else{
   axis('turn',deg,m[1],m[3]);
-  if(profile==='Flight')axis('pitch',y,m[0],m[2]);
+  if(profile==='Flight'||(profile==='Racing'&&store.throttle==='yes'&&!dragging))axis('pitch',y,m[0],m[2]);
+  else release('pitch');
  }
  if($('#spin')){
   $('#spin').setAttribute('transform','rotate('+Math.max(-95,Math.min(95,deg*2))+' 110 110)');
@@ -499,7 +501,7 @@ document.addEventListener('input',e=>{
  const el=e.target;
  if(el.id==='address')addressDraft=el.value;if(el.id==='type')typing=el.value;if(el.id==='draft')draft=el.value;
  if(el.dataset.range){store.setItem(el.dataset.range,el.value);el.nextElementSibling.value=el.value;}
- if(el.dataset.toggle)store.setItem(el.dataset.toggle,el.checked?'yes':'no');
+ if(el.dataset.toggle){neutral();store.setItem(el.dataset.toggle,el.checked?'yes':'no');}
  if(el.dataset.map){neutral();store.setItem(profile+el.dataset.map,el.value);render();const details=$('details');if(details)details.open=true;}
 });
 document.addEventListener('change',e=>{
