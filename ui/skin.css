@@ -275,3 +275,10 @@ button:focus-visible,.pick:focus-within,input:focus-visible,select:focus-visible
 .screen-deck{background:radial-gradient(ellipse at top,var(--glow),transparent 65%),var(--card)}
 @media(max-width:365px){.keyboard-deck .keys button{flex:1 1 48px}.mouse-deck button{padding-inline:8px}}
 @media(prefers-contrast:more){.precision-pad,.mouse-deck button,.keyboard-deck .keys button{border-color:var(--blue)}}
+
+/* OLED appearance retains luminous artwork on a true-black canvas. */
+:root.amoled{color-scheme:dark;--bg:#000;--rail:#080b11;--card:#10151e;--raised:#1b2636;--line:#35455d;--txt:#f5f8ff;--muted:#aabbd1;--mint:#9be4ff;--on:#081a2c;--blue:#b4c4ff;--glow:#72caff20;--shadow:0 8px 24px #0008}
+.amoled body{background:#000}
+.amoled .hero{background:radial-gradient(ellipse at 85% 40%,#24558c88,transparent 65%),linear-gradient(125deg,#080c15,#111c30 60%,#201a39)}
+.amoled .mobile{background:#080b11}
+@media(prefers-contrast:more){:root.amoled{--muted:#d3ddeb;--line:#8194af}}
