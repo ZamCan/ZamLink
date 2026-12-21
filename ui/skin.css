@@ -241,3 +241,23 @@ body{background:radial-gradient(ellipse at 85% 0%,var(--glow),transparent 55%),v
  body.play .workspace{padding-left:max(15px,env(safe-area-inset-left));padding-right:max(15px,env(safe-area-inset-right));padding-bottom:max(9px,env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){button:active,.pick:active,.pressed{transform:none}}
+
+/* Comfort layer: keep luminous artwork separate from functional text. */
+button:focus-visible,.pick:focus-within,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.stage button small{color:#c6d5e8}
+.stage button.go small{color:#b7f5d7}
+.stage button.brake small{color:#ffd0d0}
+@media(pointer:coarse){
+ .keys button{min-height:48px;min-width:48px}
+ .stage .dpad button{min-height:48px}
+ .status button.danger{min-height:48px}
+ .mobile button{min-height:48px}
+ .pad+ .row button{min-height:48px}
+ input[type=range]{height:44px}
+}
+@media(prefers-contrast:more){
+ :root{--muted:#c8d5e7;--line:#8194af}
+ :root.light{--muted:#334761;--line:#647b99}
+ button,.pick{border-color:var(--line)}
+ .danger{border-color:var(--warn)}
+}
