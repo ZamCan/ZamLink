@@ -210,3 +210,14 @@ body{background:radial-gradient(ellipse at 85% 0%,var(--glow),transparent 55%),v
 .stage .dpad button{border-radius:12px}
 .stage .dpad button.pressed{box-shadow:inset 0 0 0 3px currentColor}
 @media(max-height:530px) and (orientation:landscape){.studio-instrument{max-height:76px}}
+
+/* Luminous vector artwork: no external assets or animated filters. */
+.hero .art{filter:drop-shadow(0 0 12px #69baff55) drop-shadow(0 8px 12px #050b1880)}
+.hero .art g[stroke]{stroke-opacity:.36}
+.hero .art rect[stroke]{stroke-width:3}
+.symbol .icon{filter:drop-shadow(0 0 4px currentColor)}
+.stage .studio-instrument{filter:drop-shadow(0 0 7px #8dbfff65) drop-shadow(0 6px 8px #0008)}
+.stage .wheel{filter:drop-shadow(0 0 6px #8ddcff55) drop-shadow(0 6px 9px #0009)}
+.studio-action .studio-instrument{filter:drop-shadow(0 0 9px #b4a4ff80)}
+.light .symbol .icon{filter:none}
+@media(prefers-contrast:more){.symbol .icon,.hero .art,.stage .studio-instrument,.stage .wheel{filter:none}}
