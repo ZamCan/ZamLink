@@ -261,3 +261,17 @@ button:focus-visible,.pick:focus-within,input:focus-visible,select:focus-visible
  button,.pick{border-color:var(--line)}
  .danger{border-color:var(--warn)}
 }
+
+/* Dedicated control surfaces. Preserve hit testing and existing layout breakpoints. */
+.precision-pad{border-color:var(--blue);background-image:radial-gradient(var(--line) 1px,transparent 1.4px),radial-gradient(ellipse at 50% 0%,var(--glow),transparent 70%);background-size:18px 18px,100% 100%;box-shadow:inset 0 0 0 5px var(--card),inset 0 12px 35px #0003,var(--shadow)}
+.precision-pad>.stack{border:1px solid var(--line);box-shadow:0 8px 24px #0002}
+.mouse-deck button,.keyboard-deck .keys button{border:1px solid var(--line);background:linear-gradient(155deg,var(--raised),var(--card));box-shadow:inset 0 1px #ffffff18,0 3px 0 var(--bg)}
+.mouse-deck button.pressed,.keyboard-deck .keys button.pressed,.keyboard-deck .keys button.active,.keyboard-deck .keys button.activeKey{border-color:var(--mint);background:var(--glow);box-shadow:inset 0 0 0 2px var(--mint)}
+.keyboard-deck textarea{border-color:var(--line);box-shadow:inset 0 2px 8px #0002}
+.discovery-deck .radar{background:radial-gradient(circle,var(--glow),var(--card));box-shadow:inset 0 0 0 1px var(--line),0 0 25px var(--glow)}
+.discovery-deck .device{background:linear-gradient(135deg,var(--raised),var(--card))}
+.exchange-deck>.symbol,.screen-deck>.symbol{width:52px;height:52px;border-radius:16px}
+.exchange-deck>.symbol .icon,.screen-deck>.symbol .icon{width:27px;height:27px}
+.screen-deck{background:radial-gradient(ellipse at top,var(--glow),transparent 65%),var(--card)}
+@media(max-width:365px){.keyboard-deck .keys button{flex:1 1 48px}.mouse-deck button{padding-inline:8px}}
+@media(prefers-contrast:more){.precision-pad,.mouse-deck button,.keyboard-deck .keys button{border-color:var(--blue)}}
