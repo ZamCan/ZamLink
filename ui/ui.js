@@ -243,13 +243,19 @@ function maps(){
  const fallback=profile==='Classic'?['UP','LEFT','DOWN','RIGHT','Z','X','C','ENTER']:profile==='Flight'?['UP','LEFT','DOWN','RIGHT','W','S','Q','E']:['W','A','S','D','SPACE','SHIFT','Q','E'];
  return fallback.map((v,i)=>{const k=store.getItem(profile+i);return allKeys.includes(k)?k:v;});
 }
+function studioInstrument(p){
+ const common='viewBox="0 0 160 120" class="studio-instrument" aria-hidden="true"';
+ if(p==='Flight')return `<svg ${common}><circle cx="80" cy="60" r="47" fill="#101d31" stroke="#83b9ff" stroke-width="2"/><path d="M38 60h84M80 18v14m0 56v14M52 45h16m24 0h16M52 75h16m24 0h16" stroke="#83b9ff" fill="none"/><path d="M46 60h23l11 8 11-8h23" stroke="#f5d49b" stroke-width="3" fill="none"/></svg>`;
+ if(p==='Action')return `<svg ${common}><circle cx="80" cy="60" r="43" fill="#17263b" stroke="#b4a4ff"/><circle cx="80" cy="60" r="22" fill="none" stroke="#b4a4ff" stroke-dasharray="3 5"/><path d="M80 9v30m0 42v30M29 60h30m42 0h30" stroke="#d4caff" stroke-width="2"/><circle cx="80" cy="60" r="3" fill="#d4caff"/></svg>`;
+ return `<svg ${common}><rect x="29" y="24" width="102" height="72" rx="26" fill="#1e3047" stroke="#8ddcff" stroke-width="2"/><path d="M49 60h26M62 47v26" stroke="#8ddcff" stroke-width="8" stroke-linecap="round"/><g fill="#b4a4ff"><circle cx="108" cy="48" r="5"/><circle cx="119" cy="60" r="5"/><circle cx="108" cy="72" r="5"/><circle cx="97" cy="60" r="5"/></g></svg>`;
+}
 function game(){
  const m=maps(),racing=profile==='Racing',analog=['Racing','Flight','Action'].includes(profile);
  const buttons=`<div class="dpad"><span></span>${hold(m[0],'↑')}<span></span>${hold(m[1],'←') }${hold(m[2],'↓') }${hold(m[3],'→')}</div>`;
  const readout=`<div class="readout stack center gap"><div class="eyebrow">${racing?'Steering':profile==='Action'?'Aim':'Input'}</div>
- ${racing?wheel:icon('game','big mint')}<div class="mono" id="angle">${racing?'0°':'Ready'}</div></div>`;
+ ${racing?wheel:studioInstrument(profile)}<div class="mono" id="angle">${racing?'0°':'Ready'}</div></div>`;
  return `${heading('Game Studio')}${tabs(profiles,profile,'profile')}
- <section class="stage ${racing?'':'gamepad'}">
+ <section class="stage ${racing?'':'gamepad'} studio-${profile.toLowerCase()}">
  ${racing?hold(m[2],'BRAKE<small>'+m[2]+'</small>','pedal brake'):buttons}
  ${readout}
  ${racing?hold(m[0],'GAS<small>'+m[0]+'</small>','pedal go'):
