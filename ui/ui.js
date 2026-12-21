@@ -164,7 +164,7 @@ function slider(key,label,min,max,initial){
 }
 function settings(){
  return `${heading('Settings')}<div class="split"><div class="card stack">
- <h3>Preferences</h3><div class="spread"><span>Appearance</span>${btn('theme',store.theme==='light'?'Light':'Dark','ghost','sun')}</div>
+ <h3>Preferences</h3><div class="spread"><span>Appearance</span>${btn('theme',({light:'Titanium',amoled:'AMOLED',dark:'Sapphire'})[store.theme]||'Sapphire','ghost','sun')}</div>
  ${slider('speed','Pointer',25,300,100)}
  ${asMobile()?`<label class="spread">Haptics<input type="checkbox" data-toggle="vibrate" ${store.vibrate==='no'?'':'checked'}></label>`:''}
  <label>Screen quality</label>${tabs(['Low','Balanced','High'],['Low','Balanced','High'][s.quality],'quality')}
@@ -420,6 +420,7 @@ function render(){
  const caret=addressFocus?document.activeElement.selectionStart:0;
  neutral();clearInterval(stopwatch);stopwatch=0;
  document.documentElement.classList.toggle('light',store.theme==='light');
+ document.documentElement.classList.toggle('amoled',store.theme==='amoled');
  document.body.classList.toggle('play',page==='game'&&!gate()&&(s.phase==='idle'||live())&&!s.pending);
  $('#app').innerHTML=shell();prompt();
  document.querySelector('.workspace').inert=!!s.pending;
@@ -448,7 +449,7 @@ async function act(action){
  const pos=action.indexOf(':'),op=pos<0?action:action.slice(0,pos),arg=pos<0?'':action.slice(pos+1);
  switch(op){
   case 'nav':go(arg);break;
-  case 'theme':store.theme=store.theme==='light'?'dark':'light';render();break;
+  case 'theme':store.theme=store.theme==='light'?'amoled':store.theme==='amoled'?'dark':'light';render();break;
   case 'accept':await call('accept',s.code);break;
   case 'btList':await reloadBt();break;
   case 'btPair':await call(op);setTimeout(reloadBt,1400);break;
