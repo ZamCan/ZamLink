@@ -200,3 +200,13 @@ body{background:radial-gradient(ellipse at 85% 0%,var(--glow),transparent 55%),v
 .danger{color:var(--warn);border-color:var(--warn);background:#dc496c15}
 #overlay .card{background:var(--card);border-color:var(--blue)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Distinct studio instruments, decorative only. */
+.studio-instrument{display:block;width:100%;max-width:160px;height:auto;max-height:120px;pointer-events:none;filter:drop-shadow(0 4px 9px #0005)}
+.stage.studio-flight{background:radial-gradient(ellipse at center,#254660,#101b2b 75%)}
+.stage.studio-action{background:radial-gradient(ellipse at center,#403361,#151a2c 75%)}
+.stage.studio-classic{background:radial-gradient(ellipse at center,#234b50,#101c2a 75%)}
+.stage.studio-custom{background:radial-gradient(ellipse at center,#3d485c,#171d29 75%)}
+.stage .dpad button{border-radius:12px}
+.stage .dpad button.pressed{box-shadow:inset 0 0 0 3px currentColor}
+@media(max-height:530px) and (orientation:landscape){.studio-instrument{max-height:76px}}
