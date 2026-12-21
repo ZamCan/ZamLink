@@ -113,7 +113,7 @@ function permission(mode){
 function keyboardHelp(){return `<div class="stack gap"><small>Enable ZamLink in Android’s keyboard settings. Switch to it from the app where you want to type. Switch back to stop receiving.</small><div class="row wrap">${btn('keyboardSettings','Keyboard settings','ghost') }${btn('keyboardPick','Choose keyboard','ghost')}</div></div>`;}
 function scan(){
  return `${heading('Find devices',asMobile()?btn('nav:bt','Bluetooth','ghost','bt'):'')}<div class="split">
- <section class="card stack"><div class="spread"><h3>Nearby</h3>${btn('scan',s.scanning?'Looking…':'Refresh','plain blue','refresh')}</div>
+ <section class="card stack discovery-deck"><div class="spread"><h3>Nearby</h3>${btn('scan',s.scanning?'Looking…':'Refresh','plain blue','refresh')}</div>
  ${s.devices.map(([a,n])=>`<button class="device" data-a="join:${esc(a)}">${icon('screen')}<span>${esc(n)}<small>${esc(a)}</small></span>${icon('go')}</button>`).join('')||`<div class="stack center gap"><div class="radar">${icon('wifi','big')}</div><p>${s.scanning?'Searching this network…':'No receivers found'}</p><small>Open ZamLink and choose Receive on the other device.</small></div>`}</section>
  <section class="card stack"><h3>Connect by address</h3><small>Enter the address on the receiving screen. Both devices must be on the same local network.</small><input id="address" aria-label="Receiver address" placeholder="192.168.1.24" autocomplete="off" autocapitalize="none" spellcheck="false">${btn('connect','Connect','primary','go')}
  ${hint('Compare the code on both screens before approving.')}</section></div>
@@ -176,11 +176,11 @@ function settings(){
 }
 function exchange(){
  if(!live()||s.hid)return needWifi('Exchange');
- return `${heading('Exchange')}<div class="split"><div class="card stack"><h3>Share text</h3>
+ return `${heading('Exchange')}<div class="split"><div class="card stack exchange-deck"><div class="symbol s4">${icon('keys')}</div><h3>Share text</h3>
  <textarea id="draft" maxlength="12000" placeholder="Paste text or a link here" aria-label="Outgoing text"></textarea>
  ${btn('note','Send text','primary','go')}
  <div id="incoming">${incoming()}</div></div>
- <div class="card stack"><h3>Send a file</h3>
+ <div class="card stack exchange-deck"><div class="symbol s2">${icon('files')}</div><h3>Send a file</h3>
  <small>One file at a time, up to 8 MiB. Keep both apps open until the recipient saves the file.</small>
  <label class="pick">${icon('files')} Choose file<input id="pick" type="file"></label><div id="chosen"></div>
  <div id="delivery">${delivery()}</div>
@@ -193,7 +193,7 @@ function displayScreen(){
  if(!live()||s.hid)return needWifi('Screen');
  return `${heading('Screen',s.viewing?btn('hide','Stop viewing','danger','end'):'')}
  ${s.viewing?`<img class="track" id="screen" alt="Waiting for the first shared frame"><small>${s.mode==='desktop'?'Tap the image to click. Use Touchpad to drag or scroll.':'View only. The other person can stop sharing at any time.'}</small>`:
- `<section class="card stack center"><div class="symbol">${icon('screen')}</div><h2>View ${esc(s.peer)}</h2>
+ `<section class="card stack center screen-deck"><div class="symbol">${icon('screen')}</div><h2>View ${esc(s.peer)}</h2>
  <p>The receiver must approve before a frame is sent.</p>${btn('view','Request screen','primary','screen')}</section>`}
  ${tabs(['Low','Balanced','High'],['Low','Balanced','High'][s.quality],'quality')}`;
 }
@@ -201,20 +201,20 @@ const tap=(k,t)=>btn('tap:'+k,t||k);
 const hold=(k,t,cls='')=>`<button class="${cls}" data-hold="${k}">${t||k}</button>`;
 function touchpad(){
  return `${heading('Touchpad',native?btn('air',padAir?'Stop air mouse':'Air mouse',padAir?'primary':'ghost','air'):'')}
- <div class="pad" id="pad" aria-label="Pointer surface"><div class="stack center gap">${icon(padAir?'air':'pad')}
+ <div class="pad precision-pad" id="pad" aria-label="Pointer surface"><div class="stack center gap">${icon(padAir?'air':'pad')}
  <strong>${padAir?'Tilt to move':'Slide to move'}</strong><small>Tap to click · Two fingers to scroll</small></div><div class="pin"></div></div>
- <div class="row">${hold('mouse1','Left','grow') }${hold('mouse2','Middle','grow') }${hold('mouse3','Right','grow')}</div>
+ <div class="row mouse-deck">${hold('mouse1','Left','grow') }${hold('mouse2','Middle','grow') }${hold('mouse3','Right','grow')}</div>
  <div class="row wrap">${btn('scroll:-3','Scroll ↑','ghost grow') }${btn('scroll:3','Scroll ↓','ghost grow') }${padAir?btn('zero','Recenter','ghost grow'):''}</div>
  ${slider('speed','Pointer',25,300,100)}`;
 }
 function keyboard(){
  const meta=s.kind==='mac'?'META':'CTRL';
- return `${heading('Keyboard')}<section class="card stack">
+ return `${heading('Keyboard')}<section class="card stack keyboard-deck">
  <textarea id="type" rows="2" maxlength="512" placeholder="Type on your device, then send" aria-label="Text to type"></textarea>
  <div class="spread"><small>${s.mode==='keyboard'?'Select ZamLink as the receiving keyboard first.':'US keyboard layout · Use Exchange for multilingual text.'}</small>${btn('type','Type','primary','go')}</div>
  <div class="keys">${tap('SPACE','Space')}${tap('BACKSPACE','⌫') }${tap('ENTER','Enter ↵')}</div>
  <div class="keys">${['LEFT','UP','DOWN','RIGHT'].map((k,i)=>tap(k,'←↑↓→'[i])).join('')}</div></section>
- ${s.mode==='keyboard'?'':`<div class="card stack"><h3>Shortcuts</h3><div class="keys">${['Copy','Paste','Cut','Undo','Select all','Save'].map((t,i)=>tap(meta+'+'+'CVXZAS'[i],t)).join('')}</div>
+ ${s.mode==='keyboard'?'':`<div class="card stack keyboard-deck"><h3>Shortcuts</h3><div class="keys">${['Copy','Paste','Cut','Undo','Select all','Save'].map((t,i)=>tap(meta+'+'+'CVXZAS'[i],t)).join('')}</div>
  <div class="keys">${['ESC','TAB','HOME','END','DELETE','PGUP','PGDN'].map(k=>tap(k)).join('')}</div>
  <div class="keys">${Array.from({length:12},(_,i)=>tap('F'+(i+1))).join('')}</div>
  <div class="row"><input id="chord" placeholder="CTRL+SHIFT+S" aria-label="Shortcut" maxlength="42">${btn('shortcut','Send','ghost')}</div></div>`}`;
